@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Librería gratuita</title>
+<style>
+  :root {
+    --papel: #f2efe6; --tinta: #1d2a2f; --suave: #5d6b70; --linea: #cfc9b8;
+    --acento: #1f5c63; --acento-txt: #ffffff; --tarjeta: #fbf9f3; --error: #9b2d20;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --papel: #161d20; --tinta: #ece8dc; --suave: #98a5a9; --linea: #34403f;
+      --acento: #6fc0c8; --acento-txt: #10282b; --tarjeta: #1d2629; --error: #f08a7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; line-height: 1.55; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 8px; }
+  .sub { color: var(--suave); margin: 0 0 24px; max-width: 62ch; }
+  form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  input[type=search] { flex: 1 1 260px; padding: 12px 14px; font: inherit; font-size: 1.05rem;
+    border: 1.5px solid var(--linea); background: var(--tarjeta); color: var(--tinta); border-radius: 6px; }
+  select { padding: 12px 10px; font: inherit; border: 1.5px solid var(--linea);
+    background: var(--tarjeta); color: var(--tinta); border-radius: 6px; }
+  button { padding: 12px 22px; font: inherit; font-weight: 700; cursor: pointer;
+    background: var(--acento); color: var(--acento-txt); border: 0; border-radius: 6px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  fieldset { border: 1px solid var(--linea); border-radius: 6px; padding: 8px 14px; margin: 0 0 8px;
+    display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  legend { color: var(--suave); font-size: .9rem; padding: 0 6px; }
+  fieldset label { font-size: .95rem; cursor: pointer; }
+  #estado { margin: 16px 0; color: var(--suave); min-height: 1.5em; }
+  #estado.error { color: var(--error); }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  li { display: grid; grid-template-columns: 84px 1fr; gap: 16px; background: var(--tarjeta);
+    border: 1px solid var(--linea); border-radius: 8px; padding: 14px; }
+  .portada { width: 84px; height: 120px; object-fit: cover; border-radius: 3px; background: var(--linea); }
+  .titulo { font-size: 1.15rem; font-weight: 700; margin: 0; }
+  .meta { color: var(--suave); font-size: .92rem; margin: 2px 0 8px; }
+  .fuente { display: inline-block; font-size: .8rem; padding: 1px 8px; border: 1px solid var(--linea);
+    border-radius: 10px; margin-right: 6px; color: var(--tinta); }
+  .desc { font-size: .95rem; margin: 0 0 10px; display: -webkit-box; -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical; overflow: hidden; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .acciones a { padding: 7px 14px; border-radius: 5px; text-decoration: none; font-size: .92rem; font-weight: 700;
+    border: 1.5px solid var(--acento); color: var(--acento); }
+  .acciones a.principal { background: var(--acento); color: var(--acento-txt); }
+  #mas { display: none; margin: 24px auto 0; }
+  .aviso { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--linea); color: var(--suave); font-size: .88rem; }
+  @media (max-width: 480px) {
+    li { grid-template-columns: 64px 1fr; gap: 12px; }
+    .portada { width: 64px; height: 92px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Librería gratuita</h1>
+  <p class="sub">Busca a la vez en Project Gutenberg, Internet Archive y Google Books, y muestra solo libros de dominio público con enlace de descarga.</p>
+
+  <form id="form">
+    <input type="search" id="q" placeholder="Título, autor o tema (por ejemplo: Quijote, Galdós, Sherlock Holmes)" aria-label="Buscar libros" required>
+    <select id="idioma" aria-label="Idioma">
+      <option value="">Cualquier idioma</option>
+      <option value="es" selected>Español</option>
+      <option value="en">Inglés</option>
+      <option value="fr">Francés</option>
+      <option value="de">Alemán</option>
+      <option value="it">Italiano</option>
+      <option value="pt">Portugués</option>
+    </select>
+    <button type="submit" id="buscar">Buscar</button>
+  </form>
+
+  <fieldset>
+    <legend>Dónde buscar</legend>
+    <label><input type="checkbox" id="f-gut" checked> Project Gutenberg</label>
+    <label><input type="checkbox" id="f-ia" checked> Internet Archive</label>
+    <label><input type="checkbox" id="f-gb" checked> Google Books</label>
+  </fieldset>
+
+  <label style="display:block;margin:0 0 4px;font-size:.95rem;cursor:pointer">
+    <input type="checkbox" id="solo-titulo" checked> Solo libros cuyo título lleve la palabra buscada
+  </label>
+
+  <div id="estado" role="status" aria-live="polite"></div>
+  <ul id="lista"></ul>
+  <button type="button" id="mas">Cargar más resultados</button>
+
+  <p class="aviso">Solo se consultan catálogos legales de dominio público. Las normas de dominio público cambian según el país: comprueba que puedes usar cada obra donde vives. En Internet Archive, el botón de descarga abre la lista de archivos del libro para que elijas el formato (PDF, EPUB, texto).</p>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), inputQ = $("q"), selIdioma = $("idioma"), btnBuscar = $("buscar"),
+      btnMas = $("mas"), estado = $("estado"), lista = $("lista");
+
+  var consulta = "", idioma = "", pagina = 0, total = 0;
+  var activas = { gut: true, ia: true, gb: true };
+  var agotadas = {};
+  var vistos = {};
+
+  function setEstado(t, err) { estado.textContent = t; estado.className = err ? "error" : ""; }
+  function seguro(u) { return u ? u.replace(/^http:\/\//i, "https://") : ""; }
+  function limpiar(s) { return String(s || "").replace(/<[^>]+>/g, ""); }
+  var todos = [];
+  var cacheRes = {};
+  function sinAc(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function puntuar(b) {
+    var t = " " + sinAc(b.titulo) + " ", q = sinAc(consulta);
+    if (!q) return 0;
+    if (t.indexOf(" " + q + " ") >= 0) return 3;
+    var ok = q.split(" ").every(function (w) { return t.indexOf(w) >= 0; });
+    return ok ? 2 : 1;
+  }
+  function pintar() {
+    var solo = $("solo-titulo").checked;
+    var v = todos.filter(function (b) { return !solo || b.punt >= 2; });
+    v.sort(function (a, b) { return b.punt - a.punt || a.orden - b.orden; });
+    lista.innerHTML = "";
+    v.forEach(function (b) { lista.appendChild(crear(b)); });
+    total = v.length;
+  }
+  function textoOcultos() {
+    var ocultos = todos.length - total;
+    return ocultos > 0 ? " Hay " + ocultos + " más que no llevan la palabra en el título (desmarca la casilla para verlos)." : "";
+  }
+  var busq = 0;
+  async function rapido(url) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, 9000);
+    try { return await fetch(url, { signal: ctl.signal }); }
+    catch (e) { if (e.name === "AbortError") throw new Error("tardó demasiado"); throw e; }
+    finally { clearTimeout(t); }
+  }
+  function norm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9áéíóúñü]+/g, " ").trim(); }
+
+  /* ---------- Fuentes ---------- */
+
+  async function buscarGutenberg(q, lang, pg) {
+    var p = new URLSearchParams({ search: q, page: String(pg + 1) });
+    if (lang) p.set("languages", lang);
+    var r = await rapido("https://gutendex.com/books/?" + p);
+    if (r.status === 404) return { items: [], fin: true };
+    if (!r.ok) throw new Error("Project Gutenberg: error " + r.status);
+    var d = await r.json();
+    var items = (d.results || []).map(function (b) {
+      var f = b.formats || {};
+      var enlaces = [];
+      var epub = f["application/epub+zip"];
+      if (epub) enlaces.push(["Descargar EPUB", epub]);
+      var pdf = f["application/pdf"];
+      if (pdf) enlaces.push(["Descargar PDF", pdf]);
+      var txt = f["text/plain; charset=utf-8"] || f["text/plain"];
+      if (txt) enlaces.push(["Descargar texto", txt]);
+      var html = f["text/html"] || f["text/html; charset=utf-8"];
+      if (html) enlaces.push(["Leer en línea", html]);
+      return {
+        fuente: "Project Gutenberg",
+        titulo: b.title,
+        autores: (b.authors || []).map(function (a) { return a.name; }),
+        anio: "",
+        idioma: (b.languages || []).join(", "),
+        desc: "",
+        portada: f["image/jpeg"] || "",
+        enlaces: enlaces
+      };
+    }).filter(function (x) { return x.enlaces.length; });
+    return { items: items, fin: !d.next };
+  }
+
+  async function buscarArchive(q, lang, pg) {
+    var campo = $("solo-titulo").checked ? "title:(" + q + ")" : "(" + q + ")";
+    var consultaIA = campo + " AND mediatype:texts AND (licenseurl:*publicdomain* OR collection:gutenberg)";
+    if (lang) consultaIA += " AND language:" + lang;
+    var p = new URLSearchParams({ q: consultaIA, rows: "20", page: String(pg + 1), output: "json" });
+    ["identifier", "title", "creator", "year", "language"].forEach(function (c) { p.append("fl[]", c); });
+    var r = await rapido("https://archive.org/advancedsearch.php?" + p);
+    if (!r.ok) throw new Error("Internet Archive: error " + r.status);
+    var d = await r.json();
+    var docs = (d.response && d.response.docs) || [];
+    var items = docs.map(function (b) {
+      var id = b.identifier;
+      var creador = b.creator ? (Array.isArray(b.creator) ? b.creator : [b.creator]) : [];
+      return {
+        fuente: "Internet Archive",
+        titulo: Array.isArray(b.title) ? b.title[0] : b.title,
+        autores: creador,
+        anio: b.year || "",
+        idioma: Array.isArray(b.language) ? b.language.join(", ") : (b.language || ""),
+        desc: "",
+        portada: "https://archive.org/services/img/" + id,
+        enlaces: [
+          ["Ver archivos y descargar", "https://archive.org/download/" + id],
+          ["Leer en línea", "https://archive.org/details/" + id]
+        ]
+      };
+    });
+    return { items: items, fin: docs.length < 20 };
+  }
+
+  async function buscarGoogle(q, lang, pg) {
+    var qq = $("solo-titulo").checked ? q.split(/\s+/).map(function (w) { return "intitle:" + w; }).join(" ") : q;
+    var p = new URLSearchParams({ q: qq, filter: "free-ebooks", printType: "books",
+      maxResults: "40", startIndex: String(pg * 40) });
+    if (lang) p.set("langRestrict", lang);
+    var r = await rapido("https://www.googleapis.com/books/v1/volumes?" + p);
+    if (!r.ok) throw new Error("Google Books: error " + r.status);
+    var d = await r.json();
+    var raw = d.items || [];
+    var items = raw.filter(function (it) {
+      var a = it.accessInfo || {};
+      return a.publicDomain === true &&
+        ((a.epub && a.epub.downloadLink) || (a.pdf && a.pdf.downloadLink));
+    }).map(function (it) {
+      var v = it.volumeInfo || {}, a = it.accessInfo;
+      var enlaces = [];
+      if (a.epub && a.epub.downloadLink) enlaces.push(["Descargar EPUB", a.epub.downloadLink]);
+      if (a.pdf && a.pdf.downloadLink) enlaces.push(["Descargar PDF", a.pdf.downloadLink]);
+      if (a.webReaderLink) enlaces.push(["Leer en línea", a.webReaderLink]);
+      return {
+        fuente: "Google Books",
+        titulo: v.title + (v.subtitle ? ": " + v.subtitle : ""),
+        autores: v.authors || [],
+        anio: v.publishedDate ? v.publishedDate.slice(0, 4) : "",
+        idioma: v.language || "",
+        desc: limpiar(v.description),
+        portada: v.imageLinks ? (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail || "") : "",
+        enlaces: enlaces
+      };
+    });
+    return { items: items, fin: raw.length < 40 };
+  }
+
+  var FUENTES = {
+    gut: { nombre: "Project Gutenberg", fn: buscarGutenberg },
+    ia: { nombre: "Internet Archive", fn: buscarArchive },
+    gb: { nombre: "Google Books", fn: buscarGoogle }
+  };
+
+  /* ---------- Interfaz ---------- */
+
+  function crear(b) {
+    var li = document.createElement("li");
+    var img = document.createElement("img");
+    img.className = "portada"; img.alt = ""; img.loading = "lazy";
+    if (b.portada) img.src = seguro(b.portada);
+    li.appendChild(img);
+
+    var c = document.createElement("div");
+    var h = document.createElement("h2"); h.className = "titulo"; h.textContent = b.titulo || "Sin título";
+    c.appendChild(h);
+
+    var m = document.createElement("p"); m.className = "meta";
+    var tag = document.createElement("span"); tag.className = "fuente"; tag.textContent = b.fuente;
+    m.appendChild(tag);
+    var partes = [];
+    if (b.autores.length) partes.push(b.autores.join(", "));
+    if (b.anio) partes.push(b.anio);
+    if (b.idioma) partes.push(b.idioma);
+    m.appendChild(document.createTextNode(partes.join(" · ")));
+    c.appendChild(m);
+
+    if (b.desc) {
+      var d = document.createElement("p"); d.className = "desc"; d.textContent = b.desc;
+      c.appendChild(d);
+    }
+    var ac = document.createElement("div"); ac.className = "acciones";
+    b.enlaces.forEach(function (e, i) {
+      var a = document.createElement("a");
+      a.href = seguro(e[1]); a.textContent = e[0];
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+      if (i === 0) a.className = "principal";
+      ac.appendChild(a);
+    });
+    c.appendChild(ac);
+    li.appendChild(c);
+    return li;
+  }
+
+  function cargar(reiniciar) {
+    if (reiniciar) {
+      lista.innerHTML = ""; todos = []; pagina = 0; total = 0; agotadas = {}; vistos = {};
+      consulta = inputQ.value.trim(); idioma = selIdioma.value;
+      activas = { gut: $("f-gut").checked, ia: $("f-ia").checked, gb: $("f-gb").checked };
+    }
+    if (!consulta) return;
+    var claves = Object.keys(activas).filter(function (k) { return activas[k] && !agotadas[k]; });
+    if (!claves.length) { setEstado("Elige al menos una fuente.", true); return; }
+
+    var mio = ++busq;
+    var pendientes = claves.length;
+    var fallos = [];
+    var pg = pagina;
+    pagina++;
+    btnBuscar.disabled = true; btnMas.disabled = true;
+    setEstado("Buscando… los resultados aparecen según llegan.", false);
+
+    function terminar() {
+      var quedan = Object.keys(activas).some(function (k) { return activas[k] && !agotadas[k]; });
+      var msg = total + " libro(s) de dominio público" + (quedan ? ". Hay más por revisar." : ".") + textoOcultos();
+      if (!total && !quedan) msg = "No se encontró nada con esa palabra en el título." + textoOcultos() + " Prueba con otro término o idioma.";
+      if (fallos.length) msg += " Sin respuesta de: " + fallos.join(", ") + ".";
+      setEstado(msg, fallos.length === claves.length);
+      btnMas.style.display = quedan ? "block" : "none";
+      btnBuscar.disabled = false; btnMas.disabled = false;
+    }
+
+    claves.forEach(function (k) {
+      var clave = k + "|" + consulta + "|" + idioma + "|" + pg + "|" + $("solo-titulo").checked;
+      var prom = cacheRes[clave] ? Promise.resolve(cacheRes[clave]) : FUENTES[k].fn(consulta, idioma, pg);
+      prom.then(function (r) {
+        cacheRes[clave] = r;
+        if (mio !== busq) return;
+        r.items.forEach(function (b) {
+          var id = norm(b.titulo) + "|" + norm(b.autores[0] || "");
+          if (vistos[id]) return;
+          vistos[id] = true;
+          b.punt = puntuar(b);
+          b.orden = todos.length;
+          todos.push(b);
+        });
+        pintar();
+        if (r.fin) agotadas[k] = true;
+        setEstado(total + " encontrados hasta ahora… (" + (pendientes - 1) + " fuente(s) pendientes)", false);
+      }).catch(function () {
+        if (mio !== busq) return;
+        agotadas[k] = true;
+        fallos.push(FUENTES[k].nombre);
+      }).then(function () {
+        if (mio !== busq) return;
+        pendientes--;
+        if (pendientes === 0) terminar();
+      });
+    });
+  }
+
+  $("solo-titulo").addEventListener("change", function () {
+    if (!todos.length) return;
+    pintar();
+    setEstado(total + " libro(s) mostrados." + textoOcultos(), false);
+  });
+  form.addEventListener("submit", function (e) { e.preventDefault(); cargar(true); });
+  btnMas.addEventListener("click", function () { cargar(false); });
+})();
+</script>
+</body>
+</html>

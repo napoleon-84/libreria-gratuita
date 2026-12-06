@@ -1,0 +1,23 @@
+LIBRERÍA GRATUITA - app para Android (PWA)
+
+CÓMO INSTALARLA EN TU MÓVIL (gratis, unos 5 minutos)
+
+1. Sube esta carpeta a internet con HTTPS. La opción más fácil:
+   - Entra en https://app.netlify.com/drop desde el ordenador.
+   - Arrastra la carpeta descomprimida (la que contiene index.html).
+   - Te da una dirección tipo https://nombre-aleatorio.netlify.app
+   (Alternativa: GitHub Pages.)
+
+2. En el móvil Android, abre esa dirección con Chrome.
+
+3. Pulsa el menú de tres puntos y elige "Instalar aplicación"
+   (o "Añadir a la pantalla de inicio").
+
+4. Ya tienes el icono "Librería gratuita" en el móvil, abre a pantalla completa
+   y la interfaz carga al instante.
+
+NOTAS
+- Las búsquedas necesitan internet. Sin conexión, la app abre pero no busca.
+- Los botones de descarga abren el archivo en el navegador del móvil.
+- Si cambias algo en index.html, sube la carpeta otra vez y cambia
+  "libreria-gratuita-v1" por "libreria-gratuita-v2" en sw.js para que se actualice.
